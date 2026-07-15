@@ -24,7 +24,6 @@ DataFolder = 'C:\Users\franc\OneDrive - Université de Genève\PhD Hugo\05_Resso
 %                Attention : une année seule doit correspondre à une seule
 %                session sur le disque, sinon c'est ambigu.
 PatientSelection = { ...
-
 };
 
 % ResultsFolder : dossier où sont écrits les Excels de sortie. Le script se
@@ -36,4 +35,7 @@ OutputFile = fullfile(ResultsFolder, 'HT_Contributions_Summary.xlsx');
 
 % PatientInfosFile : fichier Excel de sortie (infos démographiques patients)
 PatientInfosFile = fullfile(ResultsFolder, 'PatientInfos_Summary.xlsx');
+
+% DataAvailabilityFile : fichier Excel de sortie (disponibilité des données)
+DataAvailabilityFile = fullfile(ResultsFolder, 'DataAvailability_Summary.xlsx');
 
