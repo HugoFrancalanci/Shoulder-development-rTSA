@@ -25,7 +25,8 @@ PatientSelection = { ...
 };
 
 % SkipKinematics : true pour sauter le calcul cinématique complet
-% dans runProtocol01 et n'obtenir que PatientInfos et DataAvailability.
+% dans runProtocol01 et n'obtenir que PatientInfos et DataAvailability,
+% plus rapidement. Rcycle/Lcycle restent a 0 dans ce mode (pas calcules).
 SkipKinematics = true;
 
 % ResultsFolder : dossier où sont écrits les Excels de sortie. 
