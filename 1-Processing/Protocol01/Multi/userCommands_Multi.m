@@ -7,8 +7,6 @@
 % -------------------------------------------------------------------------
 
 % DataFolder : dossier racine contenant un sous-dossier par patient
-%              (chaque sous-dossier patient contient lui-même un
-%              sous-dossier par session, ex: une date PRE et une date POST)
 DataFolder = 'C:\Users\franc\OneDrive - Université de Genève\PhD Hugo\05_Ressources\01_Data\01_Etudes\E02_Classification_rTSA\Clinique\Données\KLAB-UPPERLIMB-PROTOCOL01\Data';
 
 % PatientSelection : {ID patient, côté à traiter, date PRE, date POST}
@@ -26,8 +24,11 @@ DataFolder = 'C:\Users\franc\OneDrive - Université de Genève\PhD Hugo\05_Resso
 PatientSelection = { ...
 };
 
-% ResultsFolder : dossier où sont écrits les Excels de sortie. Le script se
-%                 termine (cd) dans ce dossier une fois l'export terminé.
+% SkipKinematics : true pour sauter le calcul cinématique complet
+% dans runProtocol01 et n'obtenir que PatientInfos et DataAvailability.
+SkipKinematics = true;
+
+% ResultsFolder : dossier où sont écrits les Excels de sortie. 
 ResultsFolder = fullfile(fileparts(mfilename('fullpath')), 'Results');
 
 % OutputFile : fichier Excel de sortie (contributions HT/GH/ST)
@@ -38,4 +39,5 @@ PatientInfosFile = fullfile(ResultsFolder, 'PatientInfos_Summary.xlsx');
 
 % DataAvailabilityFile : fichier Excel de sortie (disponibilité des données)
 DataAvailabilityFile = fullfile(ResultsFolder, 'DataAvailability_Summary.xlsx');
+
 
