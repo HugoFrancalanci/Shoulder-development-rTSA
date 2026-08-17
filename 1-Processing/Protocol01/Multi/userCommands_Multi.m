@@ -22,12 +22,12 @@ DataFolder = 'C:\Users\franc\OneDrive - Université de Genève\PhD Hugo\05_Resso
 %                Attention : une année seule doit correspondre à une seule
 %                session sur le disque, sinon c'est ambigu.
 PatientSelection = { ...
-};
+    };
 
 % SkipKinematics : true pour sauter le calcul cinématique complet
 % dans runProtocol01 et n'obtenir que PatientInfos et DataAvailability,
-% plus rapidement. Rcycle/Lcycle restent a 0 dans ce mode (pas calcules).
-SkipKinematics = true;
+% plus rapidement.
+SkipKinematics = false;
 
 % ResultsFolder : dossier où sont écrits les Excels de sortie. 
 ResultsFolder = fullfile(fileparts(mfilename('fullpath')), 'Results');
