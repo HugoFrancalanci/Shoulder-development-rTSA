@@ -62,8 +62,8 @@ SaveDatabase = true;
 DatabaseFile = fullfile(ResultsFolder, 'Database_182_E02_01_Posture_rTSA.mat');
 
 % NumDatabaseParts : nombre de fichiers .mat sur lesquels repartir la
-% cohorte
-NumDatabaseParts = 10;
+% cohorte. 37 -> BatchSize=5.
+NumDatabaseParts = 37;
 
 % BatchSize : nombre de patients traités en parallele (parfor) avant
 % d'ecrire sur disque et de vider la RAM.
