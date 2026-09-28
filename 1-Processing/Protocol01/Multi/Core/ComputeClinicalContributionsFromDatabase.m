@@ -40,6 +40,10 @@
 %                         cliniques)
 %           ResultsFolder (char, optionnel) dossier où se terminer (cd) une
 %                         fois l'export fait ; omis = pas de cd
+%           Opts          (struct, optionnel) ApplyInvCorr (true : corrige les
+%                         courbes ST et TX inversées, voir
+%                         ApplyInversionCorrectionSTTX.m ; false : valeurs
+%                         non corrigées), CorrThresh (0)
 % Outputs : Results (struct array) une ligne par patient/côté - aussi
 %           retourné pour exploitation directe sans repasser par l'Excel
 %           Fichier Excel écrit sur disque + figure des courbes PRE/POST
@@ -52,9 +56,12 @@
 % Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
 % -------------------------------------------------------------------------
 
-function Results = ComputeClinicalContributionsFromDatabase(DatabaseFile, OutputFile, ResultsFolder)
+function Results = ComputeClinicalContributionsFromDatabase(DatabaseFile, OutputFile, ResultsFolder, Opts)
 
 if nargin < 3, ResultsFolder = ''; end
+if nargin < 4, Opts = struct(); end
+if ~isfield(Opts, 'ApplyInvCorr') || isempty(Opts.ApplyInvCorr), Opts.ApplyInvCorr = true; end
+if ~isfield(Opts, 'CorrThresh')   || isempty(Opts.CorrThresh),   Opts.CorrThresh   = 0;    end
 
 % La base peut être répartie sur plusieurs fichiers .mat (voir
 % NumDatabaseParts dans userCommands_Multi.m, DatabaseFile_partXofY.mat) -
@@ -74,10 +81,12 @@ Results = struct('Numero', {}, 'PatientID', {}, 'Side', {}, 'Task', {}, ...
     'HT_PRE_deg', {}, 'GH_PRE_deg', {}, 'GH_PRE_pct', {}, ...
     'ST_PRE_deg', {}, 'ST_PRE_pct', {}, 'TX_PRE_deg', {}, 'TX_PRE_pct', {}, ...
     'HT_POST_deg', {}, 'GH_POST_deg', {}, 'GH_POST_pct', {}, ...
-    'ST_POST_deg', {}, 'ST_POST_pct', {}, 'TX_POST_deg', {}, 'TX_POST_pct', {});
+    'ST_POST_deg', {}, 'ST_POST_pct', {}, 'TX_POST_deg', {}, 'TX_POST_pct', {}, ...
+    'HT_PRE_max_deg', {}, 'GH_PRE_max_deg', {}, 'ST_PRE_max_deg', {}, 'TX_PRE_max_deg', {}, ...
+    'HT_POST_max_deg', {}, 'GH_POST_max_deg', {}, 'ST_POST_max_deg', {}, 'TX_POST_max_deg', {});
 
 % Courbes angle vs % cycle
-Curves = struct('Numero', {}, 'PatientID', {}, 'Side', {}, ...
+Curves = struct('Numero', {}, 'PatientID', {}, 'Side', {}, 'Task', {}, ...
     'HT_PRE', {}, 'HT_POST', {}, 'GH_PRE', {}, 'GH_POST', {}, 'ST_PRE', {}, 'ST_POST', {}, ...
     'TX_PRE', {}, 'TX_POST', {});
 
@@ -115,7 +124,9 @@ for iP = 1:nInFile
             c = Contrib(iS);
             if ~ismember(c.side, d.Side), continue; end
 
-            ri = find([Results.Numero] == d.Numero & strcmp({Results.Side}, c.side), 1);
+            % Cle Numero+Side+Task (Task en plus depuis l'ajout d'ANALYTIC1 :
+            % sinon ANALYTIC1 et ANALYTIC2 fusionneraient dans la meme ligne).
+            ri = find([Results.Numero] == d.Numero & strcmp({Results.Side}, c.side) & strcmp({Results.Task}, c.task), 1);
             if isempty(ri)
                 ri = length(Results) + 1;
                 Results(ri).Numero       = d.Numero;
@@ -129,6 +140,10 @@ for iP = 1:nInFile
                 Results(ri).ST_PRE_pct   = NaN; Results(ri).ST_POST_pct  = NaN;
                 Results(ri).TX_PRE_deg   = NaN; Results(ri).TX_POST_deg  = NaN;
                 Results(ri).TX_PRE_pct   = NaN; Results(ri).TX_POST_pct  = NaN;
+                Results(ri).HT_PRE_max_deg = NaN; Results(ri).HT_POST_max_deg = NaN;
+                Results(ri).GH_PRE_max_deg = NaN; Results(ri).GH_POST_max_deg = NaN;
+                Results(ri).ST_PRE_max_deg = NaN; Results(ri).ST_POST_max_deg = NaN;
+                Results(ri).TX_PRE_max_deg = NaN; Results(ri).TX_POST_max_deg = NaN;
             end
 
             Results(ri).(['HT_', condition, '_deg']) = c.HT_range;
@@ -139,21 +154,45 @@ for iP = 1:nInFile
             Results(ri).(['TX_', condition, '_deg']) = c.TX_range;
             Results(ri).(['TX_', condition, '_pct']) = c.TX_pct;
 
+            Results(ri).(['HT_', condition, '_max_deg']) = c.HT_max;
+            Results(ri).(['GH_', condition, '_max_deg']) = c.GH_max;
+            Results(ri).(['ST_', condition, '_max_deg']) = c.ST_max;
+            Results(ri).(['TX_', condition, '_max_deg']) = c.TX_max;
+
             if length(Curves) < ri
                 Curves(ri).Numero    = d.Numero;
                 Curves(ri).PatientID = d.PatientID;
                 Curves(ri).Side      = c.side;
+                Curves(ri).Task      = c.task;
             end
             Curves(ri).(['HT_', condition]) = c.HT_curve;
             Curves(ri).(['GH_', condition]) = c.GH_curve;
             Curves(ri).(['ST_', condition]) = c.ST_curve;
             Curves(ri).(['TX_', condition]) = c.TX_curve;
+
+            % Données brutes signées pour la correction ST/TX inversées
+            % (voir ApplyInversionCorrectionSTTX.m)
+            Curves(ri).(['ST_', condition, '_raw'])      = c.ST_raw;
+            Curves(ri).(['ST_', condition, '_rangeRaw']) = c.ST_rangeRaw;
+            Curves(ri).(['ST_', condition, '_peakExc'])  = c.ST_peakExc;
+            Curves(ri).(['ST_', condition, '_excSign'])  = c.ST_excSign;
+            Curves(ri).(['TX_', condition, '_raw'])      = c.TX_raw;
+            Curves(ri).(['TX_', condition, '_rangeRaw']) = c.TX_rangeRaw;
+            Curves(ri).(['TX_', condition, '_peakExc'])  = c.TX_peakExc;
+            Curves(ri).(['TX_', condition, '_excSign'])  = c.TX_excSign;
         end
     end
 end
 clear S
 end
 disp(['Patients dans la base : ', num2str(totalPatients)]);
+
+% Correction des courbes ST et TX inversées (angle de repos de signe opposé
+% que abs() ne rend pas cohérent) - voir ApplyInversionCorrectionSTTX.m.
+% Opts.ApplyInvCorr = false pour retrouver les valeurs non corrigées.
+if Opts.ApplyInvCorr
+    [Results, Curves] = ApplyInversionCorrectionSTTX(Results, Curves, 'HT', Opts.CorrThresh);
+end
 
 % -------------------------------------------------------------------------
 % EXPORT EXCEL
@@ -216,14 +255,33 @@ end
 % (euler)" table in Protocol01/IO/ExportKinematicsSummary.m (Tableau 2) -
 % checked to match exactly, on purpose (same clinical-literature reference).
 %
-% Only ANALYTIC2 (coronal elevation) is supported: it is a uniplanar
-% movement, which ensures a coherent GH/ST/TX decomposition of the HT angle.
+% ANALYTIC1 (sagittal elevation) and ANALYTIC2 (coronal elevation) are both
+% uniplanar movements, which ensures a coherent GH/ST/TX decomposition of
+% the HT angle. HT and GH use a TASK-DEPENDENT DOF index: the Euler
+% sequence changes per task to avoid gimbal lock (ZXY for ANALYTIC1, XZY
+% for ANALYTIC2 - see Protocol01/Core/ComputeKinematics.m, ISB comment
+% blocks), and the primary elevation motion lands on a different stored
+% array position depending on which one is primary for that plane :
+%   ANALYTIC1 (sagittal) : the dominant motion is flexion/extension, Z,
+%     stored at position 3 - elevation (X, position 1) is the secondary/
+%     coupled DOF here, not the one to report.
+%   ANALYTIC2 (coronal)  : the dominant motion is elevation/abduction, X,
+%     stored at position 1.
+% Same convention as ComputeContralateralEligibilityFromDatabase.m's HT
+% criterion (dofHT=3 for ANALYTIC1, dofHT=1 for ANALYTIC2 - checked to
+% match, on purpose). ST/TX sequences aren't task-dependent at all, so
+% their DOF stays the same for both tasks.
 %
-% DOF mapping (ANALYTIC2) :
-%   HT Joint(1/6)  DOF1 X — abduction     (XZY)
-%   GH Joint(2/7)  DOF1 X — abduction     (XZY)
-%   ST Joint(3/8)  DOF1 X — upward rot.   (YXZ)
-%   TX Joint(11)   DOF3 Z — flexion       (ZXY)
+% DOF mapping :
+%   HT Joint(1/6)  ANALYTIC1: DOF3 Z — flexion/extension | ANALYTIC2: DOF1 X — abduction
+%   GH Joint(2/7)  ANALYTIC1: DOF3 Z — flexion/extension | ANALYTIC2: DOF1 X — abduction
+%   ST Joint(3/8)  DOF1 X — upward rot.   (YXZ, task-independent)
+%   TX Joint(11)   DOF3 Z — flexion       (ZXY, task-independent)
+%
+% HT_max/GH_max/ST_max/TX_max : peak angle reached (mean of each cycle's
+% max |angle|, same cycle-averaging convention as HT_range etc., but max
+% instead of max-min) - NOT the same as *_range, which is an amplitude
+% (max-min).
 %
 % HT_curve/GH_curve/ST_curve/TX_curve : mean curve (across cycles) of the
 % angle vs % cycle (0-100%), same number of points as the cycle
@@ -234,56 +292,114 @@ end
 % need the R/L cycField fallback.
 %
 % Inputs  : Trial (struct array) all trials from runProtocol01/MAIN_Protocol_01
-% Outputs : Contrib (1x2 struct array, one row per side 'R'/'L') with fields
-%           task, side, HT_range, GH_range, GH_pct, ST_range, ST_pct,
-%           TX_range, TX_pct, HT_curve, GH_curve, ST_curve, TX_curve
-%           Empty (0x0) struct array if ANALYTIC2 is not found in Trial.
+% Outputs : Contrib (struct array, one row per task found x side 'R'/'L')
+%           with fields task ('ANALYTIC1'/'ANALYTIC2'), side, HT_range,
+%           GH_range, GH_pct, ST_range, ST_pct, TX_range, TX_pct, HT_max,
+%           GH_max, ST_max, TX_max, HT_curve, GH_curve, ST_curve, TX_curve
+%           Empty (0x0) struct array if neither task is found in Trial.
 function Contrib = ComputeClinicalContributions(Trial)
 
 Contrib = struct('task', {}, 'side', {}, 'HT_range', {}, ...
                   'GH_range', {}, 'GH_pct', {}, 'ST_range', {}, 'ST_pct', {}, ...
                   'TX_range', {}, 'TX_pct', {}, ...
-                  'HT_curve', {}, 'GH_curve', {}, 'ST_curve', {}, 'TX_curve', {});
+                  'HT_max', {}, 'GH_max', {}, 'ST_max', {}, 'TX_max', {}, ...
+                  'HT_curve', {}, 'GH_curve', {}, 'ST_curve', {}, 'TX_curve', {}, ...
+                  'ST_raw', {}, 'ST_rangeRaw', {}, 'ST_peakExc', {}, 'ST_excSign', {}, ...
+                  'TX_raw', {}, 'TX_rangeRaw', {}, 'TX_peakExc', {}, 'TX_excSign', {});
 
-task = 'ANALYTIC2';
-tidx = [];
-for k = 1:length(Trial)
-    if contains(Trial(k).task, task)
-        tidx = k;
-        break;
-    end
-end
-if isempty(tidx), return; end
-t = Trial(tidx);
-
-dofHT = 1; dofGH = 1; dofST = 1; dofTX = 3;
+% DOF task-dependant pour HT/GH (voir commentaire ci-dessus) ; ST et TX
+% restent identiques quelle que soit la tache (sequences non conditionnees
+% par la tache dans ComputeKinematics.m).
+taskDOF = struct('name', {'ANALYTIC1', 'ANALYTIC2'}, ...
+                  'dofHT', {3, 1}, 'dofGH', {3, 1}, 'dofST', {1, 1}, 'dofTX', {3, 3});
 
 sideDef = struct('side', {'R','L'}, 'jiHT', {1,6}, 'jiGH', {2,7}, 'jiST', {3,8}, ...
                   'cycField', {'rcycle','lcycle'});
 
-for iS = 1:length(sideDef)
-    s  = sideDef(iS);
-    ht = getRangeCycle(t, s.jiHT, dofHT, s.cycField);
-    gh = getRangeCycle(t, s.jiGH, dofGH, s.cycField);
-    st = getRangeCycle(t, s.jiST, dofST, s.cycField);
-    tx = getRangeCycleTH(t, 11, dofTX, s.cycField);
+for iT = 1:numel(taskDOF)
+    task  = taskDOF(iT).name;
+    dofHT = taskDOF(iT).dofHT;
+    dofGH = taskDOF(iT).dofGH;
+    dofST = taskDOF(iT).dofST;
+    dofTX = taskDOF(iT).dofTX;
+    tidx = [];
+    for k = 1:length(Trial)
+        if contains(Trial(k).task, task)
+            tidx = k;
+            break;
+        end
+    end
+    if isempty(tidx), continue; end
+    t = Trial(tidx);
 
-    Contrib(iS).task     = t.task;
-    Contrib(iS).side     = s.side;
-    Contrib(iS).HT_range = ht;
-    Contrib(iS).GH_range = gh;
-    Contrib(iS).GH_pct   = safePct(gh, ht);
-    Contrib(iS).ST_range = st;
-    Contrib(iS).ST_pct   = safePct(st, ht);
-    Contrib(iS).TX_range = tx;
-    Contrib(iS).TX_pct   = safePct(tx, ht);
+    for iS = 1:length(sideDef)
+        s  = sideDef(iS);
+        ht = getRangeCycle(t, s.jiHT, dofHT, s.cycField);
+        gh = getRangeCycle(t, s.jiGH, dofGH, s.cycField);
+        st = getRangeCycle(t, s.jiST, dofST, s.cycField);
+        tx = getRangeCycleTH(t, 11, dofTX, s.cycField);
 
-    Contrib(iS).HT_curve = getCurveCycle(t, s.jiHT, dofHT, s.cycField);
-    Contrib(iS).GH_curve = getCurveCycle(t, s.jiGH, dofGH, s.cycField);
-    Contrib(iS).ST_curve = getCurveCycle(t, s.jiST, dofST, s.cycField);
-    Contrib(iS).TX_curve = getCurveCycleTH(t, 11, dofTX, s.cycField);
+        i = length(Contrib) + 1;
+        % task = nom canonique de la boucle (pas t.task, qui contient le
+        % nom d'essai brut - potentiellement different entre PRE et POST -
+        % ce qui casserait la fusion PRE/POST par cle Numero+Side+Task).
+        Contrib(i).task     = task;
+        Contrib(i).side     = s.side;
+        Contrib(i).HT_range = ht;
+        Contrib(i).GH_range = gh;
+        Contrib(i).GH_pct   = safePct(gh, ht);
+        Contrib(i).ST_range = st;
+        Contrib(i).ST_pct   = safePct(st, ht);
+        Contrib(i).TX_range = tx;
+        Contrib(i).TX_pct   = safePct(tx, ht);
+
+        Contrib(i).HT_max = getPeakCycle(t, s.jiHT, dofHT, s.cycField);
+        Contrib(i).GH_max = getPeakCycle(t, s.jiGH, dofGH, s.cycField);
+        Contrib(i).ST_max = getPeakCycle(t, s.jiST, dofST, s.cycField);
+        Contrib(i).TX_max = getPeakCycleTH(t, 11, dofTX, s.cycField);
+
+        Contrib(i).HT_curve = getCurveCycle(t, s.jiHT, dofHT, s.cycField);
+        Contrib(i).GH_curve = getCurveCycle(t, s.jiGH, dofGH, s.cycField);
+        Contrib(i).ST_curve = getCurveCycle(t, s.jiST, dofST, s.cycField);
+        Contrib(i).TX_curve = getCurveCycleTH(t, 11, dofTX, s.cycField);
+
+        [Contrib(i).ST_raw, Contrib(i).ST_rangeRaw, Contrib(i).ST_peakExc, Contrib(i).ST_excSign] = ...
+            getRawInfo(t, s.jiST, dofST, s.cycField, false);
+        [Contrib(i).TX_raw, Contrib(i).TX_rangeRaw, Contrib(i).TX_peakExc, Contrib(i).TX_excSign] = ...
+            getRawInfo(t, 11, dofTX, s.cycField, true);
+    end
 end
 
+end
+
+% Données brutes signées (sans abs) d'un DOF, pour la correction ST/TX
+% inversées (voir ApplyInversionCorrectionSTTX.m) :
+%   rawMean  : moyenne des cycles du brut signé
+%   rangeRaw : moyenne des cycles de (max - min) du brut (indépendant du signe
+%              et de l'offset)
+%   sp       : sens de l'excursion brute par rapport au repos (moyenne
+%              début/fin du cycle), +1/-1
+%   peakExc  : moyenne des cycles de max(sp*(brut - repos))
+% shared = joint 11 (thorax), repli R/L comme getRangeCycleTH.
+function [rawMean, rangeRaw, peakExc, sp] = getRawInfo(t, ji, dof, cycField, shared)
+rawMean = []; rangeRaw = NaN; peakExc = NaN; sp = NaN;
+if length(t.Joint) < ji, return; end
+cf = cycField;
+if shared && isempty(t.Joint(ji).Euler.(cf))
+    if strcmp(cf, 'rcycle'), cf = 'lcycle'; else, cf = 'rcycle'; end
+end
+if isempty(t.Joint(ji).Euler.(cf)), return; end
+cyc = squeeze(t.Joint(ji).Euler.(cf)(1, dof, :, :));
+if isvector(cyc), cyc = cyc(:); end
+cyc = cyc(:, any(~isnan(cyc), 1));
+if isempty(cyc), return; end
+rawMean  = mean(cyc, 2, 'omitnan');
+rangeRaw = mean(max(cyc, [], 1) - min(cyc, [], 1), 'omitnan');
+base     = mean(rawMean([1 end]));
+[~, ip]  = max(abs(rawMean - base));
+sp       = sign(rawMean(ip) - base);
+if sp == 0, sp = 1; end
+peakExc  = mean(max(sp * (cyc - base), [], 1), 'omitnan');
 end
 
 function r = getRangeCycle(t, ji, dof, cycField)
@@ -307,6 +423,33 @@ data = abs(squeeze(t.Joint(ji).Euler.(cf)(1, dof, :, :)));
 if isvector(data), data = data(:); end
 ranges = max(data, [], 1) - min(data, [], 1);
 r = mean(ranges, 'omitnan');
+end
+
+function r = getPeakCycle(t, ji, dof, cycField)
+% Peak angle reached (mean across cycles of each cycle's max |angle|) -
+% same convention as getRangeCycle, but max instead of max-min.
+r = NaN;
+if length(t.Joint) < ji || isempty(t.Joint(ji).Euler.(cycField)), return; end
+data = abs(squeeze(t.Joint(ji).Euler.(cycField)(1, dof, :, :)));
+if isvector(data), data = data(:); end
+peaks = max(data, [], 1);
+r = mean(peaks, 'omitnan');
+end
+
+function r = getPeakCycleTH(t, ji, dof, cycField)
+% Same as getPeakCycle, with the R/L cycField fallback also used by
+% getRangeCycleTH (joint 11 = thorax, single shared joint).
+r = NaN;
+if length(t.Joint) < ji, return; end
+cf = cycField;
+if isempty(t.Joint(ji).Euler.(cf))
+    if strcmp(cf,'rcycle'), cf = 'lcycle'; else, cf = 'rcycle'; end
+end
+if isempty(t.Joint(ji).Euler.(cf)), return; end
+data = abs(squeeze(t.Joint(ji).Euler.(cf)(1, dof, :, :)));
+if isvector(data), data = data(:); end
+peaks = max(data, [], 1);
+r = mean(peaks, 'omitnan');
 end
 
 function c = getCurveCycle(t, ji, dof, cycField)
@@ -356,9 +499,12 @@ end
 %   Each curve is resampled to 101 points (0-100%) before averaging, in
 %   case the number of cycle points differs from one patient to another.
 %
-% Inputs  : Curves (struct array) with fields HT_PRE/HT_POST, GH_PRE/
-%           GH_POST, ST_PRE/ST_POST, TX_PRE/TX_POST (vectors, or [] if absent)
-% Outputs : 1 figure, 4 subplots
+% Inputs  : Curves (struct array) with fields Task ('ANALYTIC1'/'ANALYTIC2'),
+%           HT_PRE/HT_POST, GH_PRE/GH_POST, ST_PRE/ST_POST, TX_PRE/TX_POST
+%           (vectors, or [] if absent)
+% Outputs : 1 figure per task found (4 subplots each) - ANALYTIC1 (sagittal)
+%           and ANALYTIC2 (coronal) curves are never averaged together,
+%           since they are different movements.
 function PlotHTContributionsCurves(Curves)
 
 if isempty(Curves)
@@ -366,13 +512,23 @@ if isempty(Curves)
     return;
 end
 
+tasks = unique({Curves.Task});
+for iT = 1:numel(tasks)
+    task = tasks{iT};
+    plotTaskCurves(Curves(strcmp({Curves.Task}, task)), task);
+end
+
+end
+
+function plotTaskCurves(Curves, task)
+
 metrics = {'HT', 'GH', 'ST', 'TX'};
 titles  = {'HT (humérothoracique)', 'GH (glénohuméral)', 'ST (scapulothoracique)', 'TX (thoracique)'};
 xgrid   = linspace(0, 100, 101);
 colPre  = [0.8500 0.3250 0.0980]; % red
 colPost = [0 0.4470 0.7410];   % blue
 
-figure('Name', 'Courbes HT/GH/ST — PRE vs POST', 'Color', 'w');
+figure('Name', ['Courbes HT/GH/ST/TX — ', task, ' — PRE vs POST'], 'Color', 'w');
 
 for m = 1:length(metrics)
     preField  = [metrics{m}, '_PRE'];
@@ -415,6 +571,8 @@ for m = 1:length(metrics)
     legend('show', 'Location', 'best');
     box on;
 end
+
+sgtitle([task, ' — PRE vs POST']);
 
 end
 
