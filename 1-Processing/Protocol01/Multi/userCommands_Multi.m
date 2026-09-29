@@ -34,6 +34,16 @@ end
 PatientSelection = { ...
     };
 
+% AsymptomaticSelection : épaules asymptomatiques (côté controlatéral)
+% retenues parmi les 182 patients de PatientSelection.
+%   {ID patient, côté asymptomatique, condition retenue, date de session}
+%   Côté       : côté opposé à celui de PatientSelection
+%   Condition  : 'PRE' -> date PRE (col. 3) de PatientSelection,
+%                'POST' -> date POST (col. 4) de PatientSelection
+%   Le commentaire renvoie au numéro de ligne dans PatientSelection.
+AsymptomaticSelection = { ...
+    };
+
 % SkipKinematics : true pour sauter le calcul cinématique
 SkipKinematics = false;
 
