@@ -120,16 +120,16 @@ ContralateralEligibilityFile = fullfile(ResultsFolder, 'ContralateralEligibility
 
 % SaveDatabase : true pour sauvegarder .mat
 SaveDatabase = true;
-DatabaseFile = fullfile(ResultsFolder, 'Database_182_E02_01_Posture_rTSA.mat');
+DatabaseFile = fullfile(ResultsFolder, sprintf('Database_%d_E02_01_Posture_rTSA.mat', size(PatientSelection, 1)));
 
 % NumDatabaseParts : nombre de fichiers .mat sur lesquels repartir la
 % cohorte. 37 -> BatchSize=5 (PC portable --> moins puissant (25 minutes)). Tour CD-8K18T74 : 16 ->
 % BatchSize=12 (Tour --> plus rapide (16 minutes)).
 switch getenv('COMPUTERNAME')
     case 'CD-8K18T74'
-        NumDatabaseParts = 16;
+        NumDatabaseParts = 18; % 206 patients -> BatchSize = 12
     otherwise
-        NumDatabaseParts = 37;
+        NumDatabaseParts = 42; % 206 patients -> BatchSize = 5
 end
 
 % BatchSize : nombre de patients traités en parallele (parfor) avant
