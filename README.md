@@ -5,8 +5,8 @@
 <h1 align="center">Shoulder Development rTSA</h1>
 
 <p align="center">
-  A MATLAB toolbox to develop and validate shoulder biomechanics methods,<br>
-  from a single session to a whole cohort.
+  A MATLAB toolbox to analyse the factors related to shoulder function<br>
+  before and after reverse shoulder arthroplasty.
 </p>
 
 <p align="center">
@@ -22,9 +22,17 @@
 
 ## Why
 
-This toolbox supports several research projects of the B-Lab (Biomechanics and Translational Research in Surgery Group, University of Geneva), in particular on reverse shoulder arthroplasty.
+This toolbox is part of a PhD project at the B-Lab (Biomechanics and Translational Research in Surgery Group, University of Geneva). The project looks at the factors related to shoulder function before and after reverse shoulder arthroplasty.
 
-It is the place where methods are written, tested and refined before they are used in a study. Some parts are stable and validated, others are still experimental.
+It computes the movement data used to study these factors, from a single session to a whole cohort. Some parts are stable and validated, others are still experimental.
+
+## Five factors
+
+1. Surgical parameters
+2. Preoperative assessment
+3. Patient characteristics
+4. Postoperative assessment
+5. Scapulohumeral rhythm (SHR) assessment
 
 ## What it computes
 

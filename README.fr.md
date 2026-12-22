@@ -5,8 +5,8 @@
 <h1 align="center">Shoulder Development rTSA</h1>
 
 <p align="center">
-  Une toolbox MATLAB pour développer et valider des méthodes en biomécanique de l’épaule,<br>
-  d’une seule session à une cohorte entière.
+  Une toolbox MATLAB pour analyser les facteurs liés à la fonction de l’épaule<br>
+  avant et après une arthroplastie inversée.
 </p>
 
 <p align="center">
@@ -22,9 +22,17 @@
 
 ## Pourquoi
 
-Cette toolbox sert à plusieurs projets de recherche du B-Lab (Biomechanics and Translational Research in Surgery Group, Université de Genève), en particulier sur l’arthroplastie inversée de l’épaule.
+Cette toolbox fait partie d’un projet de thèse au B-Lab (Biomechanics and Translational Research in Surgery Group, Université de Genève). Le projet étudie les facteurs liés à la fonction de l’épaule avant et après une arthroplastie inversée.
 
-C’est ici que les méthodes sont écrites, testées et affinées avant d’être utilisées dans une étude. Certaines parties sont stables et validées, d’autres encore expérimentales.
+Elle calcule les données de mouvement qui servent à étudier ces facteurs, d’une seule session à une cohorte entière. Certaines parties sont stables et validées, d’autres encore expérimentales.
+
+## Cinq facteurs
+
+1. Paramètres chirurgicaux
+2. Évaluation pré-opératoire
+3. Caractéristiques du patient
+4. Évaluation post-opératoire
+5. Évaluation du rythme scapulo-huméral (SHR)
 
 ## Ce qui est calculé
 
