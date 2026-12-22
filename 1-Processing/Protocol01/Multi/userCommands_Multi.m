@@ -49,8 +49,14 @@ if ~isempty(getenv('EPAULE_PROJET')), ProjectCode = getenv('EPAULE_PROJET'); end
 %   Date PRE/POST : date complète 'YYYYMMDD' (ex: '20231003') ou juste
 %                l'année 'YYYY' (ex: '2023'). Le script prend le dossier 
 %                de session dont le nom commence par cette valeur.
-PatientSelection = { ...
-    };
+% Liste écrite dans PatientSelection_local.m (même dossier, ignoré par Git :
+% numéros de dossier des patients), avec AsymptomaticSelection. Sans ce
+% fichier, le registre est nécessaire.
+PatientSelection      = cell(0, 4);
+AsymptomaticSelection = cell(0, 4);
+if isfile(fullfile(fileparts(mfilename('fullpath')), 'PatientSelection_local.m'))
+    run(fullfile(fileparts(mfilename('fullpath')), 'PatientSelection_local.m'));
+end
 
 % PatientNumbers : numéro du registre de chaque ligne de PatientSelection
 % (dossiers Patients\<n°>_<ID>_<côté> et colonne Numero des résultats). La
@@ -71,7 +77,7 @@ if ~isempty(RegistreURL)
         PatientSelection = [{Reg.id}', {Reg.cote}', {Reg.pre}', {Reg.post}'];
         PatientNumbers   = [Reg.numero]';
         fprintf('Projet %s : %d épaules lues sur le registre\n', ProjectCode, size(PatientSelection, 1));
-    elseif strcmpi(ProjectCode, 'COHORTE')
+    elseif strcmpi(ProjectCode, 'COHORTE') && ~isempty(PatientSelection)
         fprintf('Registre : %s, liste de userCommands_Multi.m gardée (%d épaules)\n', ...
             char(strjoin(string(struct2cell(Reg)), ' ')), size(PatientSelection, 1));
     else
@@ -93,8 +99,7 @@ end
 % AsymptomaticSelection : épaules asymptomatiques (côté controlatéral)
 % retenues parmi les 182 patients de PatientSelection.
 %   {ID patient, côté asymptomatique, condition retenue, date de session}
-AsymptomaticSelection = { ...
-    };
+% (liste lue plus haut dans PatientSelection_local.m)
 % Liste tenue dans le registre depuis la refonte (décisions 1 et 2, page
 % Exports pour le pipeline) : elle remplace celle ci-dessus, qui ne sert
 % plus que si le registre ne répond pas

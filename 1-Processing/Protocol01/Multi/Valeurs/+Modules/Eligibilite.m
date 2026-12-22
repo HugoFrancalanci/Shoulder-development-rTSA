@@ -83,14 +83,14 @@
 %                   Pathology.PlanedSurgery.i1-i5, Pathology.PreviousSurgery.i1-i5
 %                   mention the contralateral side in their free text.
 %                   Confirmed on real data that the side is always spelled
-%                   out there (e.g. Nom_Prenom_00000000: analysed side
+%                   out there (e.g. one patient: analysed side
 %                   Gauche, but PreviousSurgery lists "Arthoplastie totale
 %                   inversee d'epaule (droite, 2017)" - a prior RTSA on the
 %                   CONTRALATERAL side) - detected with a "droit"/"gauche"
 %                   keyword search (case-insensitive substring, matches
 %                   both "droit"/"droite" and "gauche"), plus a "bilat"
 %                   keyword search on the SAME entries (e.g. "Luxation
-%                   bilaterale" - real case, Nom_Prenom_00000000 - names no
+%                   bilaterale" - real case - names no
 %                   side explicitly but clearly involves both). Pathology.
 %                   Diagnosis.side itself is also checked for a bilateral
 %                   marker ("D&G"/"bilat..."). Shared by both verdicts.
@@ -128,8 +128,8 @@
 %                Antecedents are the one exception - a medical-history
 %                fact, not a session measurement - so they stay a UNION of
 %                BOTH PRE and POST text (POST being a superset of PRE in
-%                practice - new lines are only appended at POST, see
-%                Nom_Prenom_00000000/Nom_Prenom_00000000 in the raw data),
+%                practice - new lines are only appended at POST, as checked
+%                in the raw data),
 %                computed once per patient, not tied to whichever condition
 %                HT/HG/EVA happened to settle on.
 %
