@@ -114,3 +114,7 @@ docs/                  images of this page
 ## Privacy
 
 This repository is for code only. Recordings, session sheets, results per patient and local lists (`*_local.m`) stay outside it and are ignored by Git.
+
+## License
+
+[CC BY-NC 4.0](LICENSE.md): reuse with credit to the authors, no commercial use. Third-party functions in `1-Processing/dependencies/` keep their own license.

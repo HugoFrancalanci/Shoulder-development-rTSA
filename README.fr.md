@@ -114,3 +114,7 @@ docs/                  images de cette page
 ## Confidentialité
 
 Ce dépôt est réservé au code. Les enregistrements, les fiches de session, les résultats par patient et les listes locales (`*_local.m`) restent en dehors et sont ignorés par Git.
+
+## Licence
+
+[CC BY-NC 4.0](LICENSE.md) : réutilisation possible en citant les auteurs, sans usage commercial. Les fonctions tierces de `1-Processing/dependencies/` gardent leur propre licence.
