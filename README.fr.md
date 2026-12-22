@@ -20,8 +20,6 @@
 
 ![Les deux bras levés sur le côté, l’omoplate qui suit le mouvement, et la rotation de l’omoplate selon l’élévation du bras pour de nombreuses épaules](docs/apercu_fr.png)
 
-<p align="center"><sub>Figure tracée à partir de vrais enregistrements, sans aucune information identifiante.</sub></p>
-
 ## Pourquoi
 
 Cette toolbox fait partie d’un projet de thèse au B-Lab (Biomechanics and Translational Research in Surgery Group, Université de Genève). Le projet étudie les facteurs liés à la fonction de l’épaule avant et après une arthroplastie inversée.

@@ -20,8 +20,6 @@
 
 ![Both arms raised sideways, the scapula following the movement, and scapula rotation against arm elevation for many shoulders](docs/overview_en.png)
 
-<p align="center"><sub>Drawn from real recordings, without any identifying information.</sub></p>
-
 ## Why
 
 This toolbox is part of a PhD project at the B-Lab (Biomechanics and Translational Research in Surgery Group, University of Geneva). The project looks at the factors related to shoulder function before and after reverse shoulder arthroplasty.
