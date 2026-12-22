@@ -18,7 +18,9 @@
 
 <p align="center"><a href="README.md">English</a> | <b>Français</b></p>
 
-![Trois étapes : calculer les angles et le centre articulaire, appliquer la même méthode à chaque épaule, analyser la posture, le rythme et la qualité](docs/apercu_fr.svg)
+![Les deux bras levés sur le côté, l’omoplate qui suit le mouvement, et la rotation de l’omoplate selon l’élévation du bras pour de nombreuses épaules](docs/apercu_fr.png)
+
+<p align="center"><sub>Figure tracée à partir de vrais enregistrements, sans aucune information identifiante.</sub></p>
 
 ## Pourquoi
 

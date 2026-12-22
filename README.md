@@ -18,7 +18,9 @@
 
 <p align="center"><b>English</b> | <a href="README.fr.md">Français</a></p>
 
-![Three steps: compute joint angles and joint centre, apply the same method to every shoulder, analyse posture, rhythm and quality](docs/overview_en.svg)
+![Both arms raised sideways, the scapula following the movement, and scapula rotation against arm elevation for many shoulders](docs/overview_en.png)
+
+<p align="center"><sub>Drawn from real recordings, without any identifying information.</sub></p>
 
 ## Why
 
